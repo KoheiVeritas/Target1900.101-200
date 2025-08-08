@@ -1,0 +1,141 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>ターゲット101－200 クイズ</title>
+  <style>
+    body { font-family: sans-serif; text-align: center; background-color: #f0f0f0; }
+    #quiz-container { margin: 50px auto; width: 90%; max-width: 600px; background: #fff; padding: 20px; border-radius: 10px; }
+    .option { display: block; margin: 10px auto; padding: 10px; width: 80%; background: #e0e0e0; border: none; font-size: 16px; cursor: pointer; border-radius: 5px; }
+    .option:hover { background: #d0d0ff; }
+    #timer { font-size: 24px; margin: 10px; }
+    #score { font-size: 20px; margin-top: 20px; }
+    table { margin: 20px auto; width: 100%; max-width: 600px; border-collapse: collapse; }
+    th, td { padding: 8px; border-bottom: 1px solid #ccc; }
+  </style>
+</head>
+<body>
+  <div id="start-screen" style="text-align:center; padding: 60px;">
+    <h1 style="font-size: 2em; color: #333;">ターゲット101－200　１０問チャレンジ！</h1>
+    <p style="font-size: 1.2em; margin: 20px;">～素早く正しい答えを選べ～</p>
+    <button onclick="startQuiz()" style="padding: 12px 30px; font-size: 1.1em; background-color: #4CAF50; color: white; border: none; border-radius: 8px; cursor: pointer;">スタート</button>
+  </div>
+
+  <div id="quiz-container" style="display:none;">
+    <h1>英単語クイズ</h1>
+    <div id="question"></div>
+    <div id="options"></div>
+    <div id="timer">10</div>
+    <div id="score"></div>
+  </div>
+
+  <script>
+const quizData = [
+  { word: "notice", meaning: "気づく" },
+  { word: "refer", meaning: "言及する・関連する" },
+  { word: "approach", meaning: "近づく" },
+  { word: "wonder", meaning: "かなと思う" },
+  { word: "imagine", meaning: "想像する" },
+  { word: "recognize", meaning: "認識する・認める" },
+  { word: "solve", meaning: "解決する" },
+  { word: "occur", meaning: "起こる・生じる" },
+  { word: "argue", meaning: "主張する・議論する" },
+  { word: "claim", meaning: "主張する・請求する" },
+  { word: "express", meaning: "表現する・述べる" },
+  { word: "draw", meaning: "引き出す・描く・引く" },
+  { word: "waste", meaning: "浪費する・無駄にする" },
+  { word: "advance", meaning: "進歩させる" },
+  { word: "spread", meaning: "広がる・広める" },
+  { word: "prepare", meaning: "準備する" },
+  { word: "gain", meaning: "得る・獲得する" },
+  { word: "achieve", meaning: "達成する" },
+  { word: "establish", meaning: "確立する・設立する" },
+  { word: "supply", meaning: "供給する" }
+];
+
+
+    let currentQuestion = 0;
+    let score = 0;
+    let startTime, timerInterval;
+    const totalQuestions = 10;
+    let history = [];
+    let currentQ = null;
+
+    function shuffle(array) { return array.sort(() => Math.random() - 0.5); }
+
+    function startQuiz() {
+      document.getElementById('start-screen').style.display = 'none';
+      document.getElementById('quiz-container').style.display = 'block';
+      nextQuestion();
+    }
+
+    function nextQuestion() {
+      if (currentQuestion >= totalQuestions) {
+        document.getElementById("question").textContent = "クイズ終了！";
+        document.getElementById("options").innerHTML = "";
+        document.getElementById("score").textContent = `あなたのスコア：${score} 点`;
+        document.getElementById("timer").style.display = "none";
+        let resultTable = "<h3>結果一覧</h3><table><tr><th>単語</th><th>あなたの回答</th><th>正解</th></tr>";
+        history.forEach(item => {
+          const isCorrect = item.yourAnswer === item.correctAnswer;
+          const mark = isCorrect ? "○" : "×";
+          resultTable += `<tr style="color:${isCorrect ? "green" : "red"}"><td>${item.word}</td><td>${item.yourAnswer || "（無回答）"} ${mark}</td><td>${item.correctAnswer}</td></tr>`;
+        });
+        resultTable += "</table>";
+        document.getElementById("score").innerHTML += resultTable;
+        return;
+      }
+
+      const shuffled = shuffle([...quizData]);
+      const q = shuffled[0];
+      currentQ = q;
+      const options = shuffle([q.meaning, shuffled[1].meaning, shuffled[2].meaning, shuffled[3].meaning]);
+
+      document.getElementById("question").textContent = `Q${currentQuestion + 1}: 「${q.word}」の意味は？`;
+      const optionsDiv = document.getElementById("options");
+      optionsDiv.innerHTML = "";
+      options.forEach(option => {
+        const btn = document.createElement("button");
+        btn.className = "option";
+        btn.textContent = option;
+        btn.onclick = () => selectAnswer(option, q.meaning);
+        optionsDiv.appendChild(btn);
+      });
+
+      startTime = Date.now();
+      startTimer();
+    }
+
+    function selectAnswer(selected, correct) {
+      const elapsed = (Date.now() - startTime) / 1000;
+      clearInterval(timerInterval);
+      let points = 0;
+      if (selected === correct) {
+        if (elapsed <= 3) points = 10;
+        else if (elapsed <= 5) points = 8;
+        else if (elapsed <= 8) points = 7;
+        else if (elapsed <= 10) points = 6;
+      }
+      score += points;
+      history.push({ word: currentQ.word, yourAnswer: selected, correctAnswer: correct });
+      currentQuestion++;
+      setTimeout(nextQuestion, 500);
+    }
+
+    function startTimer() {
+      let timeLeft = 10;
+      const timerEl = document.getElementById("timer");
+      timerEl.textContent = timeLeft;
+      timerInterval = setInterval(() => {
+        timeLeft--;
+        timerEl.textContent = timeLeft;
+        if (timeLeft <= 0) {
+          clearInterval(timerInterval);
+          selectAnswer("", currentQ.meaning);
+        }
+      }, 1000);
+    }
+  </script>
+</body>
+</html>
